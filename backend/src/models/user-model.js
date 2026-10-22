@@ -6,10 +6,15 @@ const findUserByEmail = async (email) => {
     return rows[0] || null;
 };
 
-const createUser = async (name, email, contact, hashedPassword) => {
+const findUserById = async (userId) => {
+    const [rows] = await db.execute('SELECT * FROM users WHERE id = ?', [userId]);
+    return rows[0] || null;
+};
+
+const createUser = async (name, email, contact, hashedPassword, profilePicture = null) => {
     const [result] = await db.execute(
-        'INSERT INTO users (name, email, contact, password) VALUES (?, ?, ?, ?)',
-        [name, email, contact, hashedPassword]
+        'INSERT INTO users (name, email, contact, password, profile_picture) VALUES (?, ?, ?, ?, ?)',
+        [name, email, contact, hashedPassword, profilePicture]
     );
     return result.insertId;
 };
@@ -24,14 +29,33 @@ const verifyPassword = async (password, hashedPassword) => {
 };
 
 const getUserProfile = async (userId) => {
-    const [rows] = await db.execute('SELECT id, email, contact FROM users WHERE id = ? LIMIT 1', [userId]);
+    const [rows] = await db.execute('SELECT id, email, contact,  FROM users WHERE id = ? LIMIT 1', [userId]);
     return rows[0] || null;
 };
 
+const updateProfile = async (
+    userId,
+    name,
+    contact,
+    profilePicture = null
+) => {
+    const [result] = await db.execute(
+        `UPDATE users
+         SET name = ?, contact = ?, profile_picture = ?
+         WHERE id = ?`,
+        [name, contact, profilePicture, userId]
+    );
+
+    return result.affectedRows;
+};
+
+
 module.exports = {
     findUserByEmail,
+    findUserById,
     createUser,
     userLogin,
     verifyPassword,
-    getUserProfile
+    getUserProfile,
+    updateProfile
 };

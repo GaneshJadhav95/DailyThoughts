@@ -12,9 +12,11 @@ const registerUser = async (req, res) => {
     }
 
     const hashedPassword = await hashPassword(password);
-    const userId = await userModel.createUser(name, email, contact, hashedPassword);
+    const profilePicture = req.file ? `uploads/profile-pictures/${req.file.filename}` : null;
 
-    res.status(201).json({message: 'User created successfully'});
+    const userId = await userModel.createUser(name, email, contact, hashedPassword, profilePicture);
+
+    res.status(201).json({message: 'User created successfully', userId});
 };
 
 const loginUser = async (req, res) => {
@@ -53,8 +55,30 @@ const getUserProfile  = async (req, res) =>{
     });
 };
 
+const updateProfile = async (req, res) => {
+    const {userId, name, contact} = req.validatedBody;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if(!existingUser) {
+        return res.status(400).json({message: 'Invalid email or password'});
+    }
+
+    const profilePicture = req.file ? `uploads/profile-pictures/${req.file.filename}` : null;
+
+    const user = await userModel.updateProfile(userId, name, contact, profilePicture);
+
+    res.status(200).json({
+        success: true,
+        message: "User profile updated successfully",
+        data: user
+    });
+
+};
+
 module.exports = {
     registerUser,
     loginUser,
-    getUserProfile
+    getUserProfile,
+    updateProfile
 }

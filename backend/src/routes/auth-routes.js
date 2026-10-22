@@ -15,9 +15,11 @@ const {
 const validateMiddleware = require("../middlewares/validate-middleware");
 const authMiddleware = require("../middlewares/auth-middleware");
 const asyncHandler = require("../utils/asyncHandler");
+const uploadProfilePicture = require("../middlewares/upload-middleware");
 
 router.post(
     "/register",
+    uploadProfilePicture.single("profile_picture"),
     validateMiddleware(createUserSchema),
     asyncHandler(registerUser)
 );
