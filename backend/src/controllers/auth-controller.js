@@ -37,7 +37,24 @@ const loginUser = async (req, res) => {
     res.json({message: 'Login successful', token});
 };
 
+const getUserProfile  = async (req, res) =>{
+    const userId = req.user.id;
+
+    const user = await userModel.getUserProfile(userId);
+
+    if(!userId){
+        return res.status(404).json({message: "User profile not found"});
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "User profile fetched successfully",
+        data: user
+    });
+};
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    getUserProfile
 }

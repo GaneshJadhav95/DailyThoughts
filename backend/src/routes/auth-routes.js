@@ -3,7 +3,8 @@ const router = express.Router();
 
 const {
     registerUser,
-    loginUser
+    loginUser,
+    getUserProfile
 } = require("../controllers/auth-controller");
 
 const {
@@ -12,6 +13,7 @@ const {
 } = require("../validators/auth-validator");
 
 const validateMiddleware = require("../middlewares/validate-middleware");
+const authMiddleware = require("../middlewares/auth-middleware");
 const asyncHandler = require("../utils/asyncHandler");
 
 router.post(
@@ -24,6 +26,12 @@ router.post(
     "/login",
     validateMiddleware(loginUserSchema),
     asyncHandler(loginUser)
+);
+
+router.get(
+    "/profile",
+    authMiddleware,
+    asyncHandler(getUserProfile)
 );
 
 module.exports = router;

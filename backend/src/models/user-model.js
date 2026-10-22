@@ -23,9 +23,15 @@ const verifyPassword = async (password, hashedPassword) => {
     return await bcrypt.compare(password, hashedPassword);
 };
 
+const getUserProfile = async (userId) => {
+    const [rows] = await db.execute('SELECT id, email, contact FROM users WHERE id = ? LIMIT 1', [userId]);
+    return rows[0] || null;
+};
+
 module.exports = {
     findUserByEmail,
     createUser,
     userLogin,
-    verifyPassword
+    verifyPassword,
+    getUserProfile
 };
