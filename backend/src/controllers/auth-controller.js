@@ -61,7 +61,7 @@ const updateProfile = async (req, res) => {
     const existingUser = await userModel.findUserById(userId);
 
     if(!existingUser) {
-        return res.status(400).json({message: 'Invalid email or password'});
+        return res.status(400).json({message: 'user not found'});
     }
 
     const profilePicture = req.file ? `uploads/profile-pictures/${req.file.filename}` : null;
@@ -76,9 +76,214 @@ const updateProfile = async (req, res) => {
 
 };
 
+
+
+const createTask = async (req, res) => {
+    const userId = req.user.id;
+    const { title, description, due_date } = req.validatedBody;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const task = await userModel.createTask(
+        userId,
+        title,
+        description,
+        due_date
+    );
+
+    return res.status(201).json({
+        success: true,
+        message: "Task created successfully"
+    });
+};
+
+
+const updateTaskStatus = async(req, res) => {
+    const userId = req.user.id;
+    const status = req.validatedBody;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const task = await userModel.updateTaskStatus(
+        userId,
+        status
+    );
+
+    return res.status(201).json({
+        success: true,
+        message: "Task updated successfully"
+    });
+};
+
+
+
+const deleteTask = async (req, res) => {
+    const userId = req.user.id;
+    const taskId = req.params.taskId;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const deletedRows = await taskModel.deleteTask(
+        userId,
+        taskId
+    );
+
+    if (deletedRows === 0) {
+        return res.status(404).json({
+            success: false,
+            message: "Task not found"
+        });
+    }
+
+    return res.status(200).json({
+        success: true,
+        message: "Task deleted successfully"
+    });
+};
+
+
+const getTasks = async (req, res) => {
+    const userId = req.user.id;
+    const getTask = await userModel.getTasks(userId);
+
+     if(!getTask){
+        return res.status(404).json({message: "User Tasks not found"});
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "User Tasks fetched successfully"
+    });
+};
+
+const createThought = async (req, res) => {
+    const userId = req.user.id;
+    const { title, content, mood } = req.validatedBody;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const thought = await userModel.createThought(
+        userId,
+        title,
+        content, 
+        mood
+    );
+
+    return res.status(201).json({
+        success: true,
+        message: "Thought created successfully"
+    });
+};
+
+
+const deleteThought = async (req, res) => {
+    const userId = req.user.id;
+    const thoughtId = req.params.thoughtId;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const deletedRows = await noteModel.deleteThought(
+        userId,
+        thoughtId
+    );
+
+    if (deletedRows === 0) {
+        return res.status(404).json({
+            success: false,
+            message: "Thought not found"
+        });
+    }
+
+    return res.status(200).json({
+        success: true,
+        message: "Thought deleted successfully"
+    });
+};
+
+
+const pinThought = async (req, res) => {
+    const userId = req.user.id;
+    const pin = req.validatedBody;
+
+    const existingUser = await userModel.findUserById(userId);
+
+    if (!existingUser) {
+        return res.status(404).json({
+            success: false,
+            message: "User not found"
+        });
+    }
+
+    const updatePin = await userModel.pinThought(userId, pin);
+
+    return res.status(201).json({
+        success: true,
+        message: "Thought Pined successfully"
+    });
+};
+
+const getThought = async (req, res) => {
+    const userId = req.user.id;
+    const getThought = await userModel.getThought(userId);
+
+     if(!getThought){
+        return res.status(404).json({message: "User Thought not found"});
+    }
+
+    res.status(200).json({
+        success: true,
+        message: "User Thoughts fetched successfully",
+        data: getThought
+    });
+}
+
+
 module.exports = {
     registerUser,
     loginUser,
     getUserProfile,
-    updateProfile
+    updateProfile,
+    createTask,
+    updateTaskStatus,
+    getTasks,
+    createThought,
+    pinThought,
+    getThought,
+    deleteTask,
+    deleteThought
 }
