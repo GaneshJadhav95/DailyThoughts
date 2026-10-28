@@ -1,5 +1,6 @@
-
 const Joi = require("joi");
+
+// ==================== NAME ====================
 
 const nameSchema = Joi.string()
     .trim()
@@ -15,6 +16,8 @@ const nameSchema = Joi.string()
         "any.required": "Name is required"
     });
 
+// ==================== EMAIL ====================
+
 const emailSchema = Joi.string()
     .trim()
     .lowercase()
@@ -24,18 +27,23 @@ const emailSchema = Joi.string()
     .messages({
         "string.email": "Enter a valid email address",
         "string.max": "Email cannot exceed 254 characters",
-        "any.required": "Email is required",
-        "string.empty": "Email is required"
+        "string.empty": "Email is required",
+        "any.required": "Email is required"
     });
+
+// ==================== CONTACT ====================
 
 const contactSchema = Joi.string()
     .pattern(/^[6-9]\d{9}$/)
     .required()
     .messages({
-        "string.pattern.base": "Enter a valid 10-digit Indian mobile number",
+        "string.pattern.base":
+            "Enter a valid 10-digit Indian mobile number",
         "string.empty": "Contact number is required",
         "any.required": "Contact number is required"
     });
+
+// ==================== PASSWORD ====================
 
 const passwordSchema = Joi.string()
     .min(8)
@@ -51,33 +59,45 @@ const passwordSchema = Joi.string()
         "any.required": "Password is required"
     });
 
-const createUserSchema = Joi.object({
+// ==================== REGISTER USER ====================
+
+const registerUserSchema = Joi.object({
     name: nameSchema,
     email: emailSchema,
     contact: contactSchema,
     password: passwordSchema
 }).unknown(false);
 
+// ==================== LOGIN USER ====================
+
 const loginUserSchema = Joi.object({
     email: emailSchema,
+
     password: Joi.string()
         .min(1)
         .max(128)
         .required()
         .messages({
             "string.empty": "Password is required",
+            "string.min": "Password is required",
             "string.max": "Password cannot exceed 128 characters",
             "any.required": "Password is required"
         })
 }).unknown(false);
 
-// Update profile
-const updateProfileSchema = Joi.object({
-    name: nameSchema,
-    contact: contactSchema
-}).min(1).unknown(false);
+// ==================== UPDATE PROFILE ====================
+// At least one field must be provided.
+// Name and contact can be updated independently.
 
-// Create task
+const updateProfileSchema = Joi.object({
+    name: nameSchema.optional(),
+    contact: contactSchema.optional()
+})
+    .min(1)
+    .unknown(false);
+
+// ==================== CREATE TASK ====================
+
 const createTaskSchema = Joi.object({
     title: Joi.string()
         .trim()
@@ -95,29 +115,37 @@ const createTaskSchema = Joi.object({
         .trim()
         .max(2000)
         .allow("", null)
-        .default(null),
+        .default(null)
+        .messages({
+            "string.max": "Description cannot exceed 2000 characters"
+        }),
 
     due_date: Joi.date()
         .iso()
         .allow(null)
         .default(null)
         .messages({
+            "date.base": "Due date must be a valid date",
             "date.format": "Due date must be a valid ISO date"
         })
 }).unknown(false);
 
-// Update task status
+// ==================== UPDATE TASK STATUS ====================
+
 const updateTaskStatusSchema = Joi.object({
     status: Joi.string()
-        .valid("pending", "in_progress", "completed")
+        .valid("pending", "in_progress", "done")
         .required()
         .messages({
-            "any.only": "Status must be pending, in_progress, or completed",
-            "any.required": "Task status is required"
+            "any.only":
+                "Status must be pending, in_progress, or completed",
+            "any.required": "Task status is required",
+            "string.empty": "Task status is required"
         })
 }).unknown(false);
 
-// Create thought
+// ==================== CREATE THOUGHT ====================
+
 const createThoughtSchema = Joi.object({
     title: Joi.string()
         .trim()
@@ -154,14 +182,16 @@ const createThoughtSchema = Joi.object({
             "grateful",
             "calm"
         )
-        .required()
+        .allow(null)
+        .optional()
         .messages({
             "any.only": "Select a valid mood",
-            "any.required": "Mood is required"
+            "string.empty": "Select a valid mood"
         })
 }).unknown(false);
 
-// Pin or unpin a thought
+// ==================== PIN OR UNPIN THOUGHT ====================
+
 const pinThoughtSchema = Joi.object({
     is_pinned: Joi.boolean()
         .required()
@@ -171,8 +201,10 @@ const pinThoughtSchema = Joi.object({
         })
 }).unknown(false);
 
+// ==================== EXPORT SCHEMAS ====================
+
 module.exports = {
-    createUserSchema,
+    registerUserSchema,
     loginUserSchema,
     updateProfileSchema,
     createTaskSchema,

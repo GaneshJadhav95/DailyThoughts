@@ -2,6 +2,7 @@
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
+const crypto = require("crypto");
 
 const uploadPath = path.join(
     process.cwd(),
@@ -9,9 +10,7 @@ const uploadPath = path.join(
     "profile-pictures"
 );
 
-if (!fs.existsSync(uploadPath)) {
-    fs.mkdirSync(uploadPath, { recursive: true });
-}
+fs.mkdirSync(uploadPath, { recursive: true });
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -20,19 +19,21 @@ const storage = multer.diskStorage({
 
     filename: (req, file, cb) => {
         const extension = path.extname(file.originalname).toLowerCase();
+        const filename = `${Date.now()}-${crypto.randomUUID()}${extension}`;
 
-        cb(null, `${Date.now()}-${require("crypto").randomUUID()}${extension}`);
+        cb(null, filename);
     }
 });
 
 const fileFilter = (req, file, cb) => {
     const allowedExtensions = [".jpg", ".jpeg", ".png", ".webp"];
-    const extension = path.extname(file.originalname).toLowerCase();
     const allowedMimeTypes = [
         "image/jpeg",
         "image/png",
         "image/webp"
     ];
+
+    const extension = path.extname(file.originalname).toLowerCase();
 
     if (
         !allowedExtensions.includes(extension) ||
@@ -50,7 +51,7 @@ const uploadProfilePicture = multer({
     storage,
     fileFilter,
     limits: {
-        fileSize: 2 * 1024 * 1024,
+        fileSize: 2 * 1024 * 1024, // 2 MB
         files: 1
     }
 });

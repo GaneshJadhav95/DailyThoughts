@@ -1,12 +1,14 @@
-
 const { db } = require("../config/db");
 const bcrypt = require("bcrypt");
 
-// ==================== USER ====================
+// ==================== USERS ====================
 
 const findUserByEmail = async (email) => {
     const [rows] = await db.execute(
-        "SELECT * FROM users WHERE email = ? LIMIT 1",
+        `SELECT id, name, email, contact, password, profile_picture, created_at
+         FROM users
+         WHERE email = ?
+         LIMIT 1`,
         [email]
     );
 
@@ -15,7 +17,10 @@ const findUserByEmail = async (email) => {
 
 const findUserById = async (userId) => {
     const [rows] = await db.execute(
-        "SELECT * FROM users WHERE id = ? LIMIT 1",
+        `SELECT id, name, email, contact, profile_picture, created_at
+         FROM users
+         WHERE id = ?
+         LIMIT 1`,
         [userId]
     );
 
@@ -61,11 +66,13 @@ const updateProfile = async (
     userId,
     name,
     contact,
-    profilePicture
+    profilePicture = null
 ) => {
     const [result] = await db.execute(
         `UPDATE users
-         SET name = ?, contact = ?, profile_picture = ?
+         SET name = ?,
+             contact = ?,
+             profile_picture = COALESCE(?, profile_picture)
          WHERE id = ?`,
         [name, contact, profilePicture, userId]
     );
@@ -73,45 +80,22 @@ const updateProfile = async (
     return result.affectedRows;
 };
 
-// ==================== USER TASKS ====================
+// ==================== TASKS ====================
 
 const createTask = async (
     userId,
     title,
     description,
-    due_date
+    dueDate = null
 ) => {
     const [result] = await db.execute(
         `INSERT INTO tasks
             (user_id, title, description, due_date)
          VALUES (?, ?, ?, ?)`,
-        [userId, title, description, due_date]
+        [userId, title, description, dueDate]
     );
 
     return result.insertId;
-};
-
-const deleteTask = async (
-    userId,
-    taskId
-) => {
-    const [result] = await db.execute(
-        `DELETE FROM tasks WHERE id = ? AND user_id = ?`,
-        [userId, taskId]
-    );
-
-    return result.affectedRows;
-};
-
-const updateTaskStatus = async (taskId, userId, status) => {
-    const [result] = await db.execute(
-        `UPDATE tasks
-         SET status = ?
-         WHERE id = ? AND user_id = ?`,
-        [status, taskId, userId]
-    );
-
-    return result.affectedRows;
 };
 
 const getTasks = async (userId) => {
@@ -126,13 +110,34 @@ const getTasks = async (userId) => {
     return rows;
 };
 
-// ==================== USER THOUGHTS ====================
+const updateTaskStatus = async (userId, taskId, status) => {
+    const [result] = await db.execute(
+        `UPDATE tasks
+         SET status = ?
+         WHERE id = ? AND user_id = ?`,
+        [status, taskId, userId]
+    );
+
+    return result.affectedRows;
+};
+
+const deleteTask = async (userId, taskId) => {
+    const [result] = await db.execute(
+        `DELETE FROM tasks
+         WHERE id = ? AND user_id = ?`,
+        [taskId, userId]
+    );
+
+    return result.affectedRows;
+};
+
+// ==================== THOUGHTS ====================
 
 const createThought = async (
     userId,
     title,
     content,
-    mood
+    mood = null
 ) => {
     const [result] = await db.execute(
         `INSERT INTO notes
@@ -142,29 +147,6 @@ const createThought = async (
     );
 
     return result.insertId;
-};
-
-const deleteThought = async (
-    userId,
-    thoughtId
-) => {
-    const [result] = await db.execute(
-        `DELETE FROM notes WHERE id = ? AND user_id = ?`,
-        [userId, thoughtId]
-    );
-
-    return result.affectedRows;
-};
-
-const pinThought = async (thoughtId, userId, isPinned) => {
-    const [result] = await db.execute(
-        `UPDATE notes
-         SET is_pinned = ?
-         WHERE id = ? AND user_id = ?`,
-        [isPinned, thoughtId, userId]
-    );
-
-    return result.affectedRows;
 };
 
 const getThought = async (userId) => {
@@ -179,28 +161,40 @@ const getThought = async (userId) => {
     return rows;
 };
 
-// ==================== EXPORTS ====================
+const pinThought = async (userId, thoughtId, isPinned) => {
+    const [result] = await db.execute(
+        `UPDATE notes
+         SET is_pinned = ?
+         WHERE id = ? AND user_id = ?`,
+        [isPinned, thoughtId, userId]
+    );
+
+    return result.affectedRows;
+};
+
+const deleteThought = async (userId, thoughtId) => {
+    const [result] = await db.execute(
+        `DELETE FROM notes
+         WHERE id = ? AND user_id = ?`,
+        [thoughtId, userId]
+    );
+
+    return result.affectedRows;
+};
 
 module.exports = {
-    // User
     findUserByEmail,
     findUserById,
     createUser,
     verifyPassword,
-
-    // Profile
     getUserProfile,
     updateProfile,
-
-    // Tasks
     createTask,
-    updateTaskStatus,
     getTasks,
+    updateTaskStatus,
     deleteTask,
-
-    // Thoughts
     createThought,
-    pinThought,
     getThought,
+    pinThought,
     deleteThought
 };

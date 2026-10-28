@@ -1,70 +1,150 @@
+
 const express = require("express");
 const router = express.Router();
 
-const validate = require("../middlewares/validate-middleware");
+// Middlewares
+const validateMiddleware = require("../middlewares/validate-middleware");
 const authMiddleware = require("../middlewares/auth-middleware");
+const asyncHandler = require("../utils/asyncHandler");
+const upload = require("../middlewares/upload-middleware");
 
+// Validators
 const {
+    registerUserSchema,
+    loginUserSchema,
+    updateProfileSchema,
     createTaskSchema,
     updateTaskStatusSchema,
     createThoughtSchema,
-    pinThoughtSchema,
-    updateProfileSchema
-} = require("../validators/user-validator");
+    pinThoughtSchema
+} = require("../validators/auth-validator");
 
+// Controllers
 const {
+    registerUser,
+    loginUser,
+    getUserProfile,
+    updateProfile,
     createTask,
+    getTasks,
     updateTaskStatus,
+    deleteTask,
     createThought,
+    getThought,
     pinThought,
-    updateProfile
-} = require("../controllers/user-controller");
+    deleteThought
+} = require("../controllers/auth-controller");
 
+
+// ========================================
+// Authentication Routes
+// ========================================
+
+// Register user with optional profile picture
+router.post(
+    "/register",
+    upload.single("profilePicture"),
+    validateMiddleware(registerUserSchema),
+    asyncHandler(registerUser)
+);
+
+// Login user
+router.post(
+    "/login",
+    validateMiddleware(loginUserSchema),
+    asyncHandler(loginUser)
+);
+
+
+// ========================================
+// User Profile Routes
+// ========================================
+
+// Get authenticated user's profile
+router.get(
+    "/profile",
+    authMiddleware,
+    asyncHandler(getUserProfile)
+);
+
+// Update profile with optional profile picture
 router.put(
     "/profile",
     authMiddleware,
-    validate(updateProfileSchema),
-    updateProfile
+    upload.single("profilePicture"),
+    validateMiddleware(updateProfileSchema),
+    asyncHandler(updateProfile)
 );
 
+
+// ========================================
+// Task Routes
+// ========================================
+
+// Create task
 router.post(
     "/tasks",
     authMiddleware,
-    validate(createTaskSchema),
-    createTask
+    validateMiddleware(createTaskSchema),
+    asyncHandler(createTask)
 );
 
+// Get user's tasks
+router.get(
+    "/tasks",
+    authMiddleware,
+    asyncHandler(getTasks)
+);
+
+// Update task status
 router.patch(
     "/tasks/:taskId/status",
     authMiddleware,
-    validate(updateTaskStatusSchema),
-    updateTaskStatus
+    validateMiddleware(updateTaskStatusSchema),
+    asyncHandler(updateTaskStatus)
 );
 
+// Delete task
+router.delete(
+    "/tasks/:taskId",
+    authMiddleware,
+    asyncHandler(deleteTask)
+);
+
+
+// ========================================
+// Thought Routes
+// ========================================
+
+// Create thought
 router.post(
     "/thoughts",
     authMiddleware,
-    validate(createThoughtSchema),
-    createThought
+    validateMiddleware(createThoughtSchema),
+    asyncHandler(createThought)
 );
 
+// Get user's thoughts
+router.get(
+    "/thoughts",
+    authMiddleware,
+    asyncHandler(getThought)
+);
+
+// Pin or unpin thought
 router.patch(
     "/thoughts/:thoughtId/pin",
     authMiddleware,
-    validate(pinThoughtSchema),
-    pinThought
+    validateMiddleware(pinThoughtSchema),
+    asyncHandler(pinThought)
 );
 
+// Delete thought
 router.delete(
-    "/:thoughtId",
+    "/thoughts/:thoughtId",
     authMiddleware,
     asyncHandler(deleteThought)
 );
 
-router.delete(
-    "/:taskId",
-    authMiddleware,
-    asyncHandler(deleteTask)
-);
 
 module.exports = router;

@@ -1,7 +1,6 @@
 const validateMiddleware = (schema) => {
     return (req, res, next) => {
-        const { error } = schema.validate(req.body, {
-
+        const { error, value } = schema.validate(req.body, {
             abortEarly: false,
             convert: true,
             stripUnknown: false
@@ -9,7 +8,6 @@ const validateMiddleware = (schema) => {
 
         if (error) {
             return res.status(400).json({
-
                 success: false,
                 message: "Validation error",
                 errors: error.details.map((item) => ({
@@ -19,11 +17,11 @@ const validateMiddleware = (schema) => {
             });
         }
 
-        req.validatedBody = req.body;
+        // Store the validated and converted request body
+        req.validatedBody = value;
 
-        next();
-    }
-
+        return next();
+    };
 };
 
 module.exports = validateMiddleware;

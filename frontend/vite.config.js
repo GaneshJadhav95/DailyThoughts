@@ -1,7 +1,22 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+const BACKEND = "http://localhost:3000";
+
 export default defineConfig({
-  plugins: [react()],
-})
+    plugins: [react()],
+    server: {
+        port: 5173,
+        proxy: {
+            "/api": {
+                target: BACKEND,
+                changeOrigin: true
+            },
+            "/uploads": {
+                target: BACKEND,
+                changeOrigin: true
+            }
+        }
+    }
+});
